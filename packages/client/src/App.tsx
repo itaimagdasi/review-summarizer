@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Button } from './components/ui/button';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import ProductListPage from './pages/ProductListPage';
+import ProductDetailPage from './pages/ProductDetailPage';
 
 function App() {
-   const [message, setMessage] = useState('');
-
-   useEffect(() => {
-      fetch('/api/hello')
-         .then((res) => res.json())
-         .then((data) => setMessage(data.message));
-   }, []);
-
    return (
-      <div className="p-4">
-         <p className="font-bold text-3xl">{message}</p>
-         <Button>Click me!</Button>
-      </div>
+      <BrowserRouter>
+         <Routes>
+            <Route path="/" element={<ProductListPage />} />
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+         </Routes>
+      </BrowserRouter>
    );
 }
 

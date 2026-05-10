@@ -1,0 +1,8 @@
+Analyze the following customer reviews and respond ONLY with a valid JSON object. No markdown, no explanation, just the JSON:
+{
+  "summary": "A short paragraph highlighting key themes, both positive and negative.",
+  "sentiment": "One of exactly: Highly Positive, Mostly Positive, Mixed, Mostly Negative, Highly Negative"
+}
+
+Reviews:
+{{reviews}}

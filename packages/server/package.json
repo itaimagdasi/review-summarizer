@@ -5,7 +5,11 @@
    "private": true,
    "scripts": {
       "start": "bun run index.ts",
-      "dev": "bun --watch run index.ts"
+      "dev": "bun --watch run index.ts",
+      "seed": "bun prisma/seed.ts"
+   },
+   "prisma": {
+      "seed": "bun prisma/seed.ts"
    },
    "devDependencies": {
       "@types/bun": "latest",
@@ -15,7 +19,11 @@
       "typescript": "^5"
    },
    "dependencies": {
+      "@prisma/client": "5",
+      "dayjs": "^1.11.20",
       "dotenv": "^17.4.2",
-      "express": "^5.2.1"
+      "express": "^5.2.1",
+      "openai": "^6.37.0",
+      "prisma": "5"
    }
 }
