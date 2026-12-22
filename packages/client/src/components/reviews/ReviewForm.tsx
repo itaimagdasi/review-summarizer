@@ -2,23 +2,30 @@ import { useForm, Controller } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../ui/button';
 import StarRatingInput from './StarRatingInput';
-import { reviewsApi, type CreateReviewInput } from './reviewsApi';
+import { reviewsApi, type Review, type ReviewInput } from './reviewsApi';
 
 type Props = {
     productId: number;
+    review?: Review;
     onSuccess: () => void;
     onCancel: () => void;
 };
 
-const ReviewForm = ({ productId, onSuccess, onCancel }: Props) => {
+const ReviewForm = ({ productId, review, onSuccess, onCancel }: Props) => {
     const queryClient = useQueryClient();
 
-    const { register, handleSubmit, control, formState: { errors } } = useForm<CreateReviewInput>({
-        defaultValues: { author: '', rating: 0, content: '' }
+    const { register, handleSubmit, control, formState: { errors } } = useForm<ReviewInput>({
+        defaultValues: {
+            author: review?.author ?? '',
+            rating: review?.rating ?? 0,
+            content: review?.content ?? ''
+        }
     });
 
     const mutation = useMutation({
-        mutationFn: (data: CreateReviewInput) => reviewsApi.createReview(productId, data),
+        mutationFn: (data: ReviewInput) => review
+            ? reviewsApi.updateReview(productId, review.id, data)
+            : reviewsApi.createReview(productId, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['reviews', productId] });
             onSuccess();
@@ -30,7 +37,7 @@ const ReviewForm = ({ productId, onSuccess, onCancel }: Props) => {
             onSubmit={handleSubmit((data) => mutation.mutate(data))}
             className="border rounded-xl p-4 mt-4 flex flex-col gap-4"
         >
-            <h3 className="font-semibold text-lg">Write a Review</h3>
+            <h3 className="font-semibold text-lg">{review ? 'Edit Review' : 'Write a Review'}</h3>
 
             <div>
                 <label className="text-sm font-medium">Your name</label>
@@ -86,7 +93,7 @@ const ReviewForm = ({ productId, onSuccess, onCancel }: Props) => {
 
             <div className="flex gap-2">
                 <Button type="submit" disabled={mutation.isPending}>
-                    {mutation.isPending ? 'Submitting...' : 'Submit Review'}
+                    {mutation.isPending ? 'Submitting...' : review ? 'Save Changes' : 'Submit Review'}
                 </Button>
                 <Button type="button" variant="outline" onClick={onCancel}>
                     Cancel

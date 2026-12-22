@@ -1,13 +1,13 @@
 # Review Summarizer
 
-A full-stack AI-powered product review app. Users can browse products, read customer reviews, generate AI summaries with sentiment analysis, submit their own reviews, and chat with an AI assistant about any product.
+A full-stack AI-powered product review app. Users can browse products, read customer reviews, generate AI summaries with sentiment analysis, write, edit and delete reviews, and chat with an AI assistant about any product.
 
 ## Features
 
 - **Product Catalog** — browse all products with average ratings and review counts
-- **AI Review Summarization** — condenses all reviews into a paragraph with a sentiment badge (powered by GPT-4.1, cached for 7 days)
-- **Write a Review** — submit a review with a star rating; automatically invalidates the cached summary
-- **AI Chatbot** — ask questions about a product and get context-aware answers (multi-turn conversation)
+- **AI Review Summarization** — condenses the latest 10 reviews into a paragraph with a sentiment badge (powered by GPT-4.1, cached for 7 days). The model's JSON output is validated against a fixed set of sentiment labels before it is stored
+- **Manage Reviews** — create, edit and delete reviews with a star rating; every change invalidates the cached summary. There are no user accounts, so any visitor can edit or delete any review
+- **AI Chatbot** — ask questions about a product; answers are based on its details and latest 30 reviews (multi-turn conversation)
 
 ## Tech Stack
 
@@ -33,7 +33,7 @@ Make sure you have the following installed before starting:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/review-summarizer.git
+git clone https://github.com/itaimagdasi/review-summarizer.git
 cd review-summarizer
 ```
 
@@ -69,10 +69,14 @@ DATABASE_URL=mysql://root:your_password@localhost:3306/review_summarizer
 
 ### 5. Run database migrations
 
+From `packages/server`:
+
 ```bash
-cd packages/server
 npx prisma migrate deploy
+npx prisma generate
 ```
+
+> On Linux or in Docker, MySQL must run with `--lower-case-table-names=1`, because an early migration uses lowercase table names.
 
 ### 6. Seed the database
 
@@ -98,7 +102,7 @@ The app will be running at **http://localhost:5173**
 ## Project Structure
 
 ```
-my-app/
+review-summarizer/
 ├── packages/
 │   ├── client/          # React frontend (Vite)
 │   │   └── src/

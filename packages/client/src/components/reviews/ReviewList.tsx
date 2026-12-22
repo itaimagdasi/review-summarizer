@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { HiSparkles } from 'react-icons/hi2';
 import StarRating from './StarRating';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../ui/button';
 import ReviewSkeleton from './ReviewSkeleton';
 import {
@@ -18,6 +18,8 @@ type Props = {
 
 const ReviewList = ({ productId }: Props) => {
    const [showForm, setShowForm] = useState(false);
+   const [editingId, setEditingId] = useState<number | null>(null);
+   const queryClient = useQueryClient();
    const formRef = useRef<HTMLDivElement>(null);
 
    useEffect(() => {
@@ -28,7 +30,25 @@ const ReviewList = ({ productId }: Props) => {
 
    const summaryMutation = useMutation<SummerizeResponse>({
       mutationFn: () => reviewsApi.summarizeReviews(productId),
+      onSuccess: (data) =>
+         queryClient.setQueryData<GetRReviewsResponse>(
+            ['reviews', productId],
+            (old) => old && { ...old, ...data }
+         ),
    });
+
+   const deleteMutation = useMutation({
+      mutationFn: (reviewId: number) =>
+         reviewsApi.deleteReview(productId, reviewId),
+      onSuccess: () =>
+         queryClient.invalidateQueries({ queryKey: ['reviews', productId] }),
+   });
+
+   const handleDelete = (reviewId: number) => {
+      if (window.confirm('Delete this review?')) {
+         deleteMutation.mutate(reviewId);
+      }
+   };
 
    const reviewsQuery = useQuery<GetRReviewsResponse>({
       queryKey: ['reviews', productId],
@@ -51,15 +71,9 @@ const ReviewList = ({ productId }: Props) => {
       );
    }
 
-   if (!reviewsQuery.data?.reviews.length) {
-      return null;
-   }
-
-   const currentSummary =
-      reviewsQuery.data.summary || summaryMutation.data?.summary;
-
-   const currentSentiment =
-      reviewsQuery.data.sentiment || summaryMutation.data?.sentiment;
+   const reviews = reviewsQuery.data?.reviews ?? [];
+   const currentSummary = reviewsQuery.data?.summary;
+   const currentSentiment = reviewsQuery.data?.sentiment;
 
    return (
       <div>
@@ -69,7 +83,7 @@ const ReviewList = ({ productId }: Props) => {
                   {currentSentiment && <SentimentBadge sentiment={currentSentiment} />}
                   <p>{currentSummary}</p>
                </div>
-            ) : (
+            ) : reviews.length > 0 && (
                <div>
                   <Button
                      onClick={() => summaryMutation.mutate()}
@@ -103,13 +117,44 @@ const ReviewList = ({ productId }: Props) => {
          </div>
 
          <div className="flex flex-col gap-5">
-            {reviewsQuery.data?.reviews.map((review) => (
+            {reviews.length === 0 && <p>No reviews yet.</p>}
+            {deleteMutation.isError && (
+               <p className="text-red-500">
+                  Could not delete the review. Try again!
+               </p>
+            )}
+            {reviews.map((review) => editingId === review.id ? (
+               <ReviewForm
+                  key={review.id}
+                  productId={productId}
+                  review={review}
+                  onSuccess={() => setEditingId(null)}
+                  onCancel={() => setEditingId(null)}
+               />
+            ) : (
                <div key={review.id}>
                   <div className="font-semibold">{review.author}</div>
                   <div>
                      <StarRating value={review.rating} />
                   </div>
                   <div className="py-2">{review.content}</div>
+                  <div className="flex gap-2">
+                     <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setEditingId(review.id)}
+                     >
+                        Edit
+                     </Button>
+                     <Button
+                        variant="destructive"
+                        size="sm"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => handleDelete(review.id)}
+                     >
+                        Delete
+                     </Button>
+                  </div>
                </div>
             ))}
          </div>

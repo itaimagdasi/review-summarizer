@@ -23,7 +23,7 @@ const ProductDetailPage = () => {
                 </div>
                 <div className="flex-1 flex flex-col border rounded-xl p-4 shadow-sm">
                     <h2 className="text-lg font-semibold mb-3">Ask about this product</h2>
-                    <Chatbot />
+                    <Chatbot productId={productId} />
                 </div>
             </div>
         </div>
