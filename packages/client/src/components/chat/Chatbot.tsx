@@ -10,7 +10,11 @@ type ChatResponse = {
    message: string;
 };
 
-const Chatbot = () => {
+type Props = {
+   productId: number;
+};
+
+const Chatbot = ({ productId }: Props) => {
    const [messages, setMessages] = useState<Message[]>([]);
    const [isBotTyping, setIsBotTyping] = useState(false);
    const [error, setError] = useState('');
@@ -26,6 +30,7 @@ const Chatbot = () => {
          const { data } = await axios.post<ChatResponse>('/api/chat', {
             prompt,
             conversationId: conversationId.current,
+            productId,
          });
          setMessages((prev) => [
             ...prev,

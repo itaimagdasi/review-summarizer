@@ -1,6 +1,13 @@
+import z from "zod";
 import { reviewRepository } from "../repositories/review.repository";
 import { llmClient } from "../llm/client";
 import template from '../prompts/summarize-reviews.txt'
+
+// Keep these labels in sync with prompts/summarize-reviews.txt
+const summarySchema = z.object({
+    summary: z.string().trim().min(1),
+    sentiment: z.enum(['Highly Positive', 'Mostly Positive', 'Mixed', 'Mostly Negative', 'Highly Negative'])
+});
 
 type SummaryResult = { summary: string; sentiment: string };
 
@@ -23,15 +30,8 @@ export const reviewService = {
             maxTokens: 500
         });
 
-        let summary = text;
-        let sentiment = '';
-        try {
-            const parsed = JSON.parse(text);
-            summary = parsed.summary ?? text;
-            sentiment = parsed.sentiment ?? '';
-        } catch {
-            // AI returned plain text — store as-is with no sentiment
-        }
+        // Throws on malformed JSON or an unknown label, so invalid output is never stored
+        const { summary, sentiment } = summarySchema.parse(JSON.parse(text));
 
         await reviewRepository.storeReviewSummary(productId, summary, sentiment);
         return { summary, sentiment };

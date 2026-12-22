@@ -20,7 +20,7 @@ export type SummerizeResponse = {
    sentiment: string;
 };
 
-export type CreateReviewInput = {
+export type ReviewInput = {
    author: string;
    rating: number;
    content: string;
@@ -39,10 +39,21 @@ export const reviewsApi = {
       ).then((res) => res.data);
     },
 
-    createReview(productId: number, data: CreateReviewInput) {
+    createReview(productId: number, data: ReviewInput) {
         return axios.post<{ review: Review }>(
             `/api/products/${productId}/reviews`,
             data
         ).then(r => r.data);
+    },
+
+    updateReview(productId: number, reviewId: number, data: ReviewInput) {
+        return axios.put<{ review: Review }>(
+            `/api/products/${productId}/reviews/${reviewId}`,
+            data
+        ).then(r => r.data);
+    },
+
+    deleteReview(productId: number, reviewId: number) {
+        return axios.delete(`/api/products/${productId}/reviews/${reviewId}`);
     }
 }

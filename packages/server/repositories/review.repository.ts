@@ -49,6 +49,25 @@ export const reviewRepository = {
         });
     },
 
+    getReview(productId: number, reviewId: number) {
+        return prisma.review.findFirst({
+            where: { id: reviewId, productId }
+        });
+    },
+
+    updateReview(reviewId: number, author: string, rating: number, content: string) {
+        return prisma.review.update({
+            where: { id: reviewId },
+            data: { author, rating, content }
+        });
+    },
+
+    deleteReview(reviewId: number) {
+        return prisma.review.delete({
+            where: { id: reviewId }
+        });
+    },
+
     deleteReviewSummary(productId: number) {
         return prisma.summary.deleteMany({
             where: { productId }

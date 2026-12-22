@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { chatService } from '../services/chat.service';
+import { productRepository } from '../repositories/product.repository';
 import z from 'zod';
 
 
@@ -8,7 +9,8 @@ const chatSchema = z.object({
         .trim()
         .min(1, "Prompt is required.")
         .max(1000, "Prompt is too long(max: 1000 characters)."),
-    conversationId: z.string().uuid()
+    conversationId: z.string().uuid(),
+    productId: z.number().int().positive()
 });
 
 export const chatController = {
@@ -22,8 +24,15 @@ export const chatController = {
 
 
         try {
-            const {prompt, conversationId } = req.body;
-            const response = await chatService.sendMessage(prompt, conversationId);
+            const { prompt, conversationId, productId } = parseResult.data;
+
+            const product = await productRepository.getProduct(productId);
+            if (!product) {
+                res.status(404).json({ error: 'Product does not exist.' });
+                return;
+            }
+
+            const response = await chatService.sendMessage(prompt, conversationId, product);
 
             res.json({ message: response.message});
         } catch (error) {
